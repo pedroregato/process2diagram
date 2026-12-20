@@ -8,11 +8,11 @@
 
 **Process2Diagram** converts meeting transcriptions into professional process diagrams using a multi-LLM pipeline.
 
-- **Input:** raw text transcript (paste, `.txt`, `.docx`, or `.pdf` upload)
+- **Input:** raw text transcript (paste, `.txt`, `.docx`, or `.pdf` upload) or meeting audio (`.mp3`/`.m4a`/`.wav`/… → Deepgram Nova-3 with speaker diarization, `services/audio_transcription.py`, output in Teams format)
 - **Outputs:** BPMN 2.0 XML, Mermaid flowchart, meeting minutes (Markdown / Word / PDF), requirements analysis (JSON/Markdown), executive HTML report, interactive requirements mind map
 - **Deploy:** Streamlit Cloud — auto-deploy on push to `main` branch (`github.com/pedroregato/process2diagram`)
 - **Dev environment:** PyCharm on Windows; Python 3.13
-- **Current version:** v5.15
+- **Current version:** v5.17
 
 Supported LLM providers: DeepSeek V4 Flash (default), DeepSeek V4 Pro, DeepSeek V4 Flash (Thinking), Claude (Anthropic), OpenAI, Groq, Google Gemini, Grok (xAI).
 
@@ -150,6 +150,7 @@ process2diagram/
 ├── ui/
 │   ├── sidebar.py                # render_sidebar() — provider, agents, re-run buttons
 │   ├── input_area.py             # render_input_area() — text area, upload, pre-process
+│   ├── audio_input.py            # PC230 — painel de áudio: consentimento, transcrição, nomes dos falantes
 │   ├── auth_gate.py              # apply_auth_gate() — login wall
 │   ├── project_selector.py       # require_active_project() — global project context
 │   ├── artefatos_shared.py       # PC208 — loaders @st.cache_data + helpers (meet_label/doc_label/_promote_widget via factories) + CSS + render_artefatos_nav(), compartilhados pelas 6 páginas Artefatos*.py; não é página, não registrado em app.py
@@ -167,6 +168,7 @@ process2diagram/
 │   ├── preprocessor_service.py  # preprocess_transcript() wrapper
 │   ├── semantic_cache.py        # SemanticCache — SHA256 exact-hash LLM response cache (Supabase llm_cache), whitespace-normalized before hashing (PC185); guide: pages/Orientacoes_CacheSemantico.py
 │   ├── context_analyzer.py     # estimate_tokens(), should_use_long_context(), LONG_CONTEXT_AGENTS
+│   ├── audio_transcription.py  # PC230 — áudio → Deepgram Nova-3 (diarização) → texto no formato Teams (único formato que os parsers de turno leem); fail-open
 │   └── llm_telemetry.py        # LLMTelemetry (async Supabase write), run_benchmark_call(), BENCHMARK_TASKS, _telemetry singleton
 │
 ├── adapters/

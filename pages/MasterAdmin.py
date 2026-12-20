@@ -275,6 +275,7 @@ all_key_map = {
     **PROVIDER_KEY_MAP,
     "Embedding":  "embedding_key",
     "Assistente": "assistant_key",
+    "Deepgram (áudio)": "deepgram_key",
 }
 for label, key_name in all_key_map.items():
     val = cfg.get(key_name, "")
