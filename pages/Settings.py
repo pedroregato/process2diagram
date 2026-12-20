@@ -100,7 +100,7 @@ def _render_api_key_section(
 # ══════════════════════════════════════════════════════════════════════════════
 # TABS
 # ══════════════════════════════════════════════════════════════════════════════
-tab_llm, tab_asst, tab_embed, tab_db, tab_roster, tab_pref, tab_domain = st.tabs([
+tab_llm, tab_asst, tab_embed, tab_db, tab_roster, tab_pref, tab_domain, tab_integrations = st.tabs([
     "🤖 LLM Principal",
     "💬 LLM Assistente",
     "🔮 Embeddings & Busca",
@@ -108,6 +108,7 @@ tab_llm, tab_asst, tab_embed, tab_db, tab_roster, tab_pref, tab_domain = st.tabs
     "👥 Participantes",
     "🌐 Preferências",
     "🔑 Domínio",
+    "🎙️ Integrações",
 ])
 
 # ╔══════════════════════════════════════════════════════╗
@@ -1463,6 +1464,7 @@ with tab_domain:
             _extra_labels = {
                 "embedding_key": ("Google Gemini / OpenAI Embedding", "asst_embed_key", "AIza..."),
                 "assistant_key": ("LLM do Assistente (asst_api_key)", "asst_api_key", "sk-..."),
+                "deepgram_key": ("Deepgram — transcrição de áudio", "deepgram_api_key", "..."),
             }
             for cfg_key, (label, state_key, ph) in _extra_labels.items():
                 cur_val = current_cfg.get(cfg_key, "")
@@ -1548,6 +1550,41 @@ with tab_domain:
                 "Para produção pública, habilite a criptografia AES-256 "
                 "(ver `docs/auth_evolution_roadmap.html` — Segurança 1)."
             )
+
+# ╔══════════════════════════════════════════════════════╗
+# ║  TAB — Integrações (credenciais que não são LLM)     ║
+# ╚══════════════════════════════════════════════════════╝
+# Mesmo molde de "Embeddings & Busca": credencial fora de AVAILABLE_PROVIDERS,
+# para não aparecer nos seletores de LLM (que iteram AVAILABLE_PROVIDERS sem
+# filtro de client_type).
+with tab_integrations:
+    st.markdown(
+        "Credenciais de serviços externos que **não são LLM**. "
+        "Ficam em `st.session_state` e, para usuários de domínio, são salvas no domínio."
+    )
+    st.markdown("---")
+    st.markdown("#### 🎙️ Deepgram — transcrição de áudio")
+    st.caption(
+        "Usada no **Processar Transcrição** para transcrever um arquivo de áudio "
+        "(mp3, m4a, wav…) com identificação de falantes, modelo Nova-3. "
+        "Gere a chave em console.deepgram.com. A conta nova vem com crédito gratuito."
+    )
+    _render_api_key_section(
+        section_title="Deepgram",
+        state_key="deepgram_api_key",
+        label="Deepgram API Key",
+        placeholder="...",
+        help_text="Chave da API do Deepgram (console.deepgram.com → API Keys).",
+        save_btn_key="settings_save_deepgram_key",
+        clear_btn_key="settings_clear_deepgram_key",
+        input_key="settings_input_deepgram_key",
+        persist_key="deepgram_key",
+    )
+    st.warning(
+        "O áudio enviado sai da sua máquina e é processado pelo Deepgram. "
+        "Use apenas com reuniões simuladas ou cujo envio a serviço externo esteja autorizado.",
+        icon="⚠️",
+    )
 
 # ── Rodapé ────────────────────────────────────────────────────────────────────
 st.markdown("---")

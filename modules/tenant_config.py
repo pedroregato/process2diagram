@@ -30,6 +30,9 @@ PROVIDER_KEY_MAP: dict[str, str] = {
 EXTRA_KEY_MAP: dict[str, str] = {
     "asst_api_key":   "assistant_key",
     "asst_embed_key": "embedding_key",
+    # Captura de fala (porta 1): transcrição de áudio no Pipeline — ver
+    # services/audio_transcription.py e a aba "🎙️ Integrações" de Settings.py.
+    "deepgram_api_key": "deepgram_key",
 }
 
 # Preferências da sessão: session_state_key → (config_key_no_banco, tipo)

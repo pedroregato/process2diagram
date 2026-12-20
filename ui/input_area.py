@@ -2,6 +2,7 @@
 import streamlit as st
 from services.file_ingest import load_transcript
 from services.preprocessor_service import preprocess_transcript
+from services.audio_transcription import AUDIO_EXTENSIONS, is_audio_filename
 
 
 def update_transcript():
@@ -22,10 +23,17 @@ def render_input_area():
         col_up, col_btn = st.columns([1, 1])
         with col_up:
             uploaded = st.file_uploader(
-                "Ou envie um arquivo",
-                type=["txt", "docx", "pdf"],
+                "Ou envie um arquivo (texto ou áudio)",
+                type=["txt", "docx", "pdf", *AUDIO_EXTENSIONS],
                 label_visibility="collapsed",
+                help="Texto: .txt, .docx, .pdf. Áudio: .mp3, .m4a, .wav, .ogg, .webm, .flac, .mp4 "
+                     "(transcrito com identificação de falantes).",
             )
+            # Áudio não vira texto aqui: o painel abaixo das colunas pede
+            # consentimento e transcreve sob demanda (ui/audio_input.py).
+            audio_upload = uploaded if uploaded and is_audio_filename(uploaded.name) else None
+            if audio_upload:
+                uploaded = None
             # FIX: só limpa o hub quando um arquivo NOVO é carregado.
             # Usar o nome+tamanho como chave para detectar mudança real —
             # evita que o rerun pós-pipeline apague o hub ao re-avaliar o widget.
@@ -45,6 +53,10 @@ def render_input_area():
                     st.session_state.pp_result = pp
                     st.session_state.curated_clean = pp.clean_text
                     st.success("Pré‑processamento concluído!")
+
+        if audio_upload:
+            from ui.audio_input import render_audio_panel
+            render_audio_panel(audio_upload)
 
         if "pp_result" in st.session_state:
             pp = st.session_state.pp_result

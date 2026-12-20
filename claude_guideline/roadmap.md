@@ -4,6 +4,19 @@ Histórico completo de entregas por ciclo de projeto.
 
 ---
 
+### PC230 — Concluído (v5.17 / 2026-12-20) — Captura de fala, porta 1: upload de áudio com transcrição (Deepgram) + PC_FATHOM v1.2
+
+**Origem:** proposta aprovada pelo usuário em 20/12/2026 para os 4 cenários de captura (presencial, online, híbrida, bot participante): duas portas de entrada baratas no Vichara. Porta 1 = upload de áudio com transcrição por API (cobre presencial gravado no celular e qualquer gravação existente). Porta 2 = importação do Fathom (online/híbrida com bot), especificada em `melhorias/prioritarias/pc_fathom_integration.md`.
+
+- [x] `services/audio_transcription.py` (novo) — `transcribe_deepgram()` (Nova-3 pré-gravado, `diarize`+`utterances`, `httpx` já pinado, fail-open: erro vira `TranscriptionResult.error`, chave nunca logada) + `to_teams_transcript()`. **Saída no formato Teams** (`Nome   M:SS` + fala na linha seguinte, data por extenso no cabeçalho) porque é o único que `_parse_teams_transcript()`, `infer_title_and_date_from_header()` e `parse_turn_spans()` reconhecem — o formato `[00:00:12] Nome: texto` dá 0 turnos neles (verificado)
+- [x] `ui/audio_input.py` (novo) + `ui/input_area.py` — uploader aceita mp3/m4a/wav/ogg/webm/flac/mp4; painel em `st.container(border=True)` (contagem fixa de filhos, pitfall `Bad setIn`) com idioma, **consentimento obrigatório** antes de enviar (o áudio sai da máquina), métricas (duração, falantes, custo aprox.) e renomeação dos falantes ("Falante 1" → nome real) sem reenviar o áudio
+- [x] `pages/Settings.py` — nova aba "🎙️ Integrações" (chave do Deepgram via `_render_api_key_section()`, `persist_key="deepgram_key"`), fora de `AVAILABLE_PROVIDERS`; aba Domínio e `pages/MasterAdmin.py` listam a chave; `modules/tenant_config.py::EXTRA_KEY_MAP` recarrega no login
+- [x] `melhorias/prioritarias/pc_fathom_integration.md` v1.2 — API corrigida contra a documentação oficial (`/external/v1`, `X-Api-Key`, `GET /meetings`, `GET /recordings/{id}/transcript`), `httpx` no lugar de `requests`, saída via `to_teams_transcript()`
+- **Testes:** `tests/test_audio_transcription.py` (18, novo — inclui leitura da saída pelos 3 parsers existentes) e `tests/test_audio_input_panel.py` (2, novo — AppTest: consentimento, transcrição simulada, nomes aplicados sem reenviar). Suíte completa: 1212 passando; 10 falhas pré-existentes, idênticas às da `main` no mesmo ambiente (`test_artefatos_provocations_tab`, `test_context_health_sections`, `test_tools_requirement_investigation`)
+- **Pendente:** teste manual com a chave real do Deepgram e um áudio em pt-BR (qualidade da diarização); limite de upload do Streamlit (200 MB padrão) cobre ~3h de mp3
+
+---
+
 ### PC229 — Concluído (v5.16 / 2026-10-01) — Onda C (parcial): UX-12 vocabulário, UX-13 busca rápida, UX-14 feedback de carregamento
 
 **Origem:** avaliação e priorização da Onda C (`melhorias/ux-amigabilidade-e-elegancia.md`) — UX-10 (fluxo guiado) e UX-11 (menu enxuto) avaliados e adiados: UX-10 exigiria lógica sob medida por página (contar "o que mudou"), sem componente genérico de baixo esforço; UX-11 contradiz uma decisão já tomada (PC193 — split deliberado Ajuda/Guias via Diátaxis), decisão de produto a conversar com o usuário, não a desfazer de passagem.
